@@ -356,7 +356,20 @@ def fleta_mbrapa(nr_fletesh: int) -> None:
 STILI_FAQES = """
 <style>
 * { box-sizing: border-box !important; }
-header[data-testid='stHeader'], .stAppDeployButton, [data-testid='stToolbar'] { display: none !important; }
+header,
+header[data-testid='stHeader'],
+#MainMenu,
+footer:not(.fundfaqe-autore),
+[data-testid='stToolbar'],
+[data-testid='stStatusWidget'],
+[data-testid='stDecoration'],
+.stAppDeployButton,
+.viewerBadge_container__1QSob,
+.styles_viewerBadge__CvC9N {
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+}
 html, body, .stApp {
     max-width: 100vw !important;
     background: linear-gradient(180deg, #faf7f2 0%, #f4efe6 100%) !important;
@@ -752,14 +765,15 @@ if st.session_state["shfaq_listen"] or kerkimi_aktiv:
                             kol_foto, kol_ballina = st.columns([6.3, 1.05], gap="small")
                             with kol_foto:
                                 etiketa_fleteje = (
-                                    "KOPERTINA"
+                                    ""
                                     if st.session_state["hyrja_aktive"] is None
                                     else "FLETA 1 NGA 1"
                                 )
-                                st.markdown(
-                                    f'<div class="treagues-fleteje">{etiketa_fleteje}</div>',
-                                    unsafe_allow_html=True,
-                                )
+                                if etiketa_fleteje:
+                                    st.markdown(
+                                        f'<div class="treagues-fleteje">{etiketa_fleteje}</div>',
+                                        unsafe_allow_html=True,
+                                    )
                                 shfaq_foto_me_klikim(fotot_aktive, idx_fletes, kyc_foto)
                             with kol_ballina:
                                 st.markdown('<div class="tast-ballina-anes">', unsafe_allow_html=True)
@@ -772,9 +786,37 @@ if st.session_state["shfaq_listen"] or kerkimi_aktiv:
                                 )
                                 st.markdown("</div>", unsafe_allow_html=True)
 
-    st.markdown(
-        '<div class="fundfaqe-autore">'
-        "Punoi dhe realizoi web faqen: Inxh. e dipl. e elektron. Mirjeta (Biçaku) Oseku"
-        "</div>",
-        unsafe_allow_html=True,
-    )
+st.markdown(
+    '<div class="fundfaqe-autore">'
+    "Punoi dhe realizoi web faqen: Inxh. e dipl. e elektron. Mirjeta (Biçaku) Oseku"
+    "</div>",
+    unsafe_allow_html=True,
+)
+
+components.html(
+    """
+    <script>
+    (function(){
+      try {
+        const doc = window.parent.document;
+        const selectors = [
+          'header',
+          '[data-testid="stHeader"]',
+          '[data-testid="stToolbar"]',
+          '[data-testid="stStatusWidget"]',
+          '[data-testid="stDecoration"]',
+          '.stAppDeployButton',
+          '[class*="viewerBadge"]'
+        ];
+        selectors.forEach(sel => {
+          doc.querySelectorAll(sel).forEach(el => {
+            el.style.display = 'none';
+            el.style.visibility = 'hidden';
+          });
+        });
+      } catch(e) {}
+    })();
+    </script>
+    """,
+    height=0,
+)
