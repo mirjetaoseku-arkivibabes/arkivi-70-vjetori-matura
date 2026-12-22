@@ -214,7 +214,7 @@ def nderto_html_foto(
     shigjetat_html: str,
     kontrollet_zoom: str,
 ) -> str:
-    html = """<!DOCTYPE html><html><head><style>
+    html = r"""<!DOCTYPE html><html><head><style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { background: transparent !important; display: flex; justify-content: center; align-items: center; width: 100%; height: 100%; overflow: hidden; font-family: sans-serif; }
 .foto-normale { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; cursor: zoom-in; border-radius: 6px; box-shadow: 0 6px 20px rgba(28, 25, 23, 0.16); }
@@ -353,7 +353,7 @@ def fleta_mbrapa(nr_fletesh: int) -> None:
     st.session_state["indeksi_fletes"] = (int(st.session_state["indeksi_fletes"]) - 1) % nr_fletesh
 
 
-STILI_FAQES = """
+STILI_FAQES = r"""
 <style>
 * { box-sizing: border-box !important; }
 header,
@@ -361,17 +361,27 @@ header[data-testid='stHeader'],
 #MainMenu,
 footer:not(.fundfaqe-autore),
 [data-testid='stToolbar'],
+[data-testid='stToolbarActions'],
+[data-testid='manage-app-button'],
+[data-testid='stBottom'],
+[data-testid='stBottomBlockContainer'],
 [data-testid='stStatusWidget'],
 [data-testid='stDecoration'],
+.stActionButton,
 .stAppDeployButton,
 .viewerBadge_container__1QSob,
-.styles_viewerBadge__CvC9N {
+.styles_viewerBadge__CvC9N,
+[class*='viewerBadge'],
+[class*='StatusWidget'] {
     display: none !important;
     visibility: hidden !important;
     height: 0 !important;
+    max-width: 0 !important;
+    overflow: hidden !important;
 }
-html, body, .stApp {
+html, body, .stApp, [data-testid='stAppViewContainer'], section.main {
     max-width: 100vw !important;
+    overflow-x: clip !important;
     background: linear-gradient(180deg, #faf7f2 0%, #f4efe6 100%) !important;
     color: #1c1917 !important;
 }
@@ -383,7 +393,14 @@ html, body, .stApp {
     max-width: 100% !important;
     width: 100% !important;
     margin: 0 auto !important;
-    padding: 0.25rem 0.9rem 1.4rem 0.9rem !important;
+    padding: 0.25rem 0.9rem 3.8rem 0.9rem !important;
+    overflow-x: clip !important;
+}
+[data-testid='stHorizontalBlock'],
+.stButton,
+.stButton > button {
+    max-width: 100% !important;
+    min-width: 0 !important;
 }
 .titulli-box {
     text-align: center;
@@ -409,17 +426,18 @@ html, body, .stApp {
 .kopertina-rresht-unik {
     display: flex;
     flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: flex-start;
-    gap: 1.6rem;
+    gap: 2.2rem;
     width: 100%;
     margin: 0.25rem auto 0.45rem auto;
 }
 .kopertina-img-vet {
     flex: 0 0 auto;
     width: auto;
-    max-width: 64vw;
-    max-height: 82vh;
+    max-width: 56vw;
+    max-height: 68vh;
     height: auto;
     object-fit: contain;
     border-radius: 9px;
@@ -427,12 +445,15 @@ html, body, .stApp {
     display: block;
 }
 .pershkrimi-anash-vet {
-    flex: 1 1 auto;
-    font-size: 1.38rem !important;
+    flex: 1 1 280px;
+    min-width: 0;
+    font-size: clamp(1.08rem, 1.38vw, 1.38rem) !important;
     line-height: 1.55 !important;
     color: #292524;
     padding: 0.2rem 0.6rem;
     text-align: left;
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 .titull-grupi-fiks {
     font-size: 1.35rem !important;
@@ -458,43 +479,24 @@ html, body, .stApp {
     color: #44403c;
     margin: 0 0 0.2rem 0;
 }
-.kopertina-mbrapme-bllok {
-    max-width: 720px;
-    margin: 1.4rem auto 1rem auto;
-    text-align: center;
-}
-.kopertina-mbrapme-titull {
-    font-size: 1.2rem;
-    font-weight: 700;
-    color: #6b240e;
-    margin-bottom: 0.6rem;
-    text-transform: uppercase;
-}
-.kopertina-mbrapme-img {
-    max-width: 100%;
-    max-height: 75vh;
-    width: auto;
-    height: auto;
-    object-fit: contain;
-    border-radius: 9px;
-    box-shadow: 0 8px 22px rgba(28, 25, 23, 0.16);
-    display: inline-block;
-}
 .fundfaqe-autore {
-    display: block !important;
-    visibility: visible !important;
-    height: auto !important;
-    margin-top: 1.2rem;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 950;
     background: linear-gradient(180deg, #f7f2e8 0%, #efe8da 100%);
-    padding: 0.55rem 1.2rem;
+    padding: 0.38rem 1rem;
     border-top: 1.5px solid rgba(124, 45, 18, 0.3);
-    border-radius: 8px;
     text-align: center;
     width: 100%;
-    font-size: 1.12rem !important;
+    max-width: 100vw;
+    font-size: clamp(0.92rem, 1.35vw, 1.15rem) !important;
     font-weight: 700;
-    letter-spacing: 0.02em;
+    letter-spacing: normal;
     color: #3b2f26;
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 button[kind='secondary'] {
     border: 1px solid #78350f !important;
@@ -804,29 +806,6 @@ if st.session_state["shfaq_listen"] or kerkimi_aktiv:
                             )
                             st.markdown("</div>", unsafe_allow_html=True)
 
-# Kopertina e mbrapme — vetëm pasi të kenë mbaruar të gjitha menutë (në pamjen e listës/leximit)
-if st.session_state["shfaq_listen"] or kerkimi_aktiv:
-    foto_mbrapme = (
-        gjej_foto_fillimi("kopertina_ne_fund.jpg")
-        or gjej_foto_fillimi("kopertina_ne_fund.jpeg")
-        or gjej_foto_fillimi("kopertina_ne_fund.png")
-        or gjej_foto_fillimi("kopertina_mbrapme.jpg")
-        or gjej_skedarin_real("faqet_fillimi/kopertina_ne_fund.jpg", indeksi_fotove)
-    )
-    if foto_mbrapme is not None:
-        try:
-            st.divider()
-            st.markdown(
-                '<div class="kopertina-mbrapme-bllok">'
-                '<div class="kopertina-mbrapme-titull">KOPERTINA E MBRAPME</div>'
-                f'<img src="{foto_ne_base64(foto_mbrapme)}" alt="KOPERTINA E MBRAPME" class="kopertina-mbrapme-img" />'
-                "</div>",
-                unsafe_allow_html=True,
-            )
-        except Exception:
-            pass
-
-# Footer me emrin tuaj — i dukshëm edhe në faqen e parë edhe në faqen e dytë
 st.markdown(
     '<div class="fundfaqe-autore">'
     "Punoi dhe realizoi web faqen: Inxh. e dipl. e elektron. Mirjeta (Biçaku) Oseku"
@@ -844,18 +823,28 @@ components.html(
           'header',
           '[data-testid="stHeader"]',
           '[data-testid="stToolbar"]',
+          '[data-testid="stToolbarActions"]',
+          '[data-testid="manage-app-button"]',
+          '[data-testid="stBottom"]',
+          '[data-testid="stBottomBlockContainer"]',
           '[data-testid="stStatusWidget"]',
           '[data-testid="stDecoration"]',
+          '.stActionButton',
           '.stAppDeployButton',
-          '[class*="viewerBadge"]'
+          '[class*="viewerBadge"]',
+          '[class*="StatusWidget"]'
         ];
         selectors.forEach(sel => {
           doc.querySelectorAll(sel).forEach(el => {
-            el.style.display = 'none';
-            el.style.visibility = 'hidden';
-            el.style.height = '0px';
+            el.style.setProperty('display', 'none', 'important');
+            el.style.setProperty('visibility', 'hidden', 'important');
+            el.style.setProperty('height', '0', 'important');
+            el.style.setProperty('max-width', '0', 'important');
+            el.style.setProperty('overflow', 'hidden', 'important');
           });
         });
+        doc.documentElement.style.setProperty('overflow-x', 'clip', 'important');
+        doc.body.style.setProperty('overflow-x', 'clip', 'important');
       } catch (e) {}
     })();
     </script>
