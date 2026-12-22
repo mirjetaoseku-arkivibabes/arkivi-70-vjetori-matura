@@ -383,7 +383,7 @@ html, body, .stApp {
     max-width: 100% !important;
     width: 100% !important;
     margin: 0 auto !important;
-    padding: 0.25rem 0.9rem 3.4rem 0.9rem !important;
+    padding: 0.25rem 0.9rem 1.4rem 0.9rem !important;
 }
 .titulli-box {
     text-align: center;
@@ -411,15 +411,15 @@ html, body, .stApp {
     flex-direction: row;
     align-items: center;
     justify-content: flex-start;
-    gap: 2.2rem;
+    gap: 1.6rem;
     width: 100%;
     margin: 0.25rem auto 0.45rem auto;
 }
 .kopertina-img-vet {
     flex: 0 0 auto;
     width: auto;
-    max-width: 56vw;
-    max-height: 68vh;
+    max-width: 64vw;
+    max-height: 82vh;
     height: auto;
     object-fit: contain;
     border-radius: 9px;
@@ -458,24 +458,43 @@ html, body, .stApp {
     color: #44403c;
     margin: 0 0 0.2rem 0;
 }
+.kopertina-mbrapme-bllok {
+    max-width: 720px;
+    margin: 1.4rem auto 1rem auto;
+    text-align: center;
+}
+.kopertina-mbrapme-titull {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #6b240e;
+    margin-bottom: 0.6rem;
+    text-transform: uppercase;
+}
+.kopertina-mbrapme-img {
+    max-width: 100%;
+    max-height: 75vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 9px;
+    box-shadow: 0 8px 22px rgba(28, 25, 23, 0.16);
+    display: inline-block;
+}
 .fundfaqe-autore {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    z-index: 950;
+    display: block !important;
+    visibility: visible !important;
+    height: auto !important;
+    margin-top: 1.2rem;
     background: linear-gradient(180deg, #f7f2e8 0%, #efe8da 100%);
-    padding: 0.38rem 1.2rem;
+    padding: 0.55rem 1.2rem;
     border-top: 1.5px solid rgba(124, 45, 18, 0.3);
+    border-radius: 8px;
     text-align: center;
     width: 100%;
-    font-size: 1.18rem !important;
+    font-size: 1.12rem !important;
     font-weight: 700;
     letter-spacing: 0.02em;
     color: #3b2f26;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
 }
 button[kind='secondary'] {
     border: 1px solid #78350f !important;
@@ -570,7 +589,7 @@ if st.sidebar.button("PASTRO CACHE-IN"):
     st.cache_data.clear()
     st.rerun()
 
-kerkimi_aktiv = ""
+kerkimi_aktiv = st.session_state["kerkimi_tekst"].strip()
 faqja_e_pare_fiks = not st.session_state["shfaq_listen"] and not kerkimi_aktiv
 
 if faqja_e_pare_fiks:
@@ -652,10 +671,10 @@ if st.session_state["shfaq_listen"] or kerkimi_aktiv:
             hyrja_idx = int(st.session_state["hyrja_aktive"])
             skedari_kol = df.loc[hyrja_idx, "skedari_faqes"]
             fotot_aktive, fotot_munguara = gjej_fotot(skedari_kol, indeksi_fotove)
-            kol_majtas, kol_djathtas = st.columns([0.95, 1.95], gap="medium")
         else:
             fotot_aktive, fotot_munguara = ([foto_kopertine] if foto_kopertine is not None else []), []
-            kol_majtas, kol_djathtas = st.columns([0.95, 1.95], gap="medium")
+
+        kol_majtas, kol_djathtas = st.columns([0.95, 1.95], gap="medium")
 
         with kol_majtas:
             st.markdown(
@@ -691,17 +710,66 @@ if st.session_state["shfaq_listen"] or kerkimi_aktiv:
                         args=(int(idx),),
                     )
 
-        if kol_djathtas is not None:
-            with kol_djathtas:
-                with st.container(border=True):
-                    if not fotot_aktive:
-                        st.warning(
-                            "Fotoja nga Excel-i nuk u gjet në dosje."
-                            + (f" (`{', '.join(fotot_munguara)}`)" if fotot_munguara else "")
+        with kol_djathtas:
+            with st.container(border=True):
+                if not fotot_aktive:
+                    st.warning(
+                        "Fotoja nga Excel-i nuk u gjet në dosje."
+                        + (f" (`{', '.join(fotot_munguara)}`)" if fotot_munguara else "")
+                    )
+                    _, kol_btn_d = st.columns([5.2, 1.1])
+                    with kol_btn_d:
+                        st.markdown('<div class="tast-ballina-anes" style="height:auto;">', unsafe_allow_html=True)
+                        st.button(
+                            "↑ Ballina",
+                            key="btn_kthehu_ne_fillim",
+                            type="secondary",
+                            use_container_width=True,
+                            on_click=kthehu_ne_fillim,
                         )
-                        _, kol_btn_d = st.columns([5.2, 1.1])
-                        with kol_btn_d:
-                            st.markdown('<div class="tast-ballina-anes" style="height:auto;">', unsafe_allow_html=True)
+                        st.markdown("</div>", unsafe_allow_html=True)
+                else:
+                    if fotot_munguara:
+                        st.caption(f"Nuk u gjetën: {', '.join(fotot_munguara)}")
+                    nr_fletesh = len(fotot_aktive)
+                    idx_fletes = max(
+                        0, min(int(st.session_state["indeksi_fletes"]), nr_fletesh - 1)
+                    )
+                    st.session_state["indeksi_fletes"] = idx_fletes
+                    hyrja_tag = "kopertine" if st.session_state["hyrja_aktive"] is None else str(st.session_state["hyrja_aktive"])
+                    kyc_foto = f"{hyrja_tag}_{idx_fletes}"
+
+                    if nr_fletesh > 1:
+                        st.markdown('<div class="shigjete-nderrimi">', unsafe_allow_html=True)
+                        kol_sh_majtas, kol_foto, kol_sh_djathtas, kol_ballina = st.columns(
+                            [0.55, 5.2, 0.55, 1.05], gap="small"
+                        )
+                        with kol_sh_majtas:
+                            st.button(
+                                "←",
+                                key="btn_fleta_para",
+                                type="secondary",
+                                use_container_width=True,
+                                on_click=fleta_mbrapa,
+                                args=(nr_fletesh,),
+                            )
+                        with kol_foto:
+                            st.markdown(
+                                f'<div class="treagues-fleteje">FLETA {idx_fletes + 1} NGA {nr_fletesh}</div>',
+                                unsafe_allow_html=True,
+                            )
+                            shfaq_foto_me_klikim(fotot_aktive, idx_fletes, kyc_foto)
+                        with kol_sh_djathtas:
+                            st.button(
+                                "→",
+                                key="btn_fleta_pas",
+                                type="secondary",
+                                use_container_width=True,
+                                on_click=fleta_para,
+                                args=(nr_fletesh,),
+                            )
+                        with kol_ballina:
+                            st.markdown('<div class="tast-ballina-anes">', unsafe_allow_html=True)
                             st.button(
                                 "↑ Ballina",
                                 key="btn_kthehu_ne_fillim",
@@ -710,82 +778,55 @@ if st.session_state["shfaq_listen"] or kerkimi_aktiv:
                                 on_click=kthehu_ne_fillim,
                             )
                             st.markdown("</div>", unsafe_allow_html=True)
+                        st.markdown("</div>", unsafe_allow_html=True)
                     else:
-                        if fotot_munguara:
-                            st.caption(f"Nuk u gjetën: {', '.join(fotot_munguara)}")
-                        nr_fletesh = len(fotot_aktive)
-                        idx_fletes = max(
-                            0, min(int(st.session_state["indeksi_fletes"]), nr_fletesh - 1)
-                        )
-                        st.session_state["indeksi_fletes"] = idx_fletes
-                        hyrja_tag = "kopertine" if st.session_state["hyrja_aktive"] is None else str(st.session_state["hyrja_aktive"])
-                        kyc_foto = f"{hyrja_tag}_{idx_fletes}"
-
-                        if nr_fletesh > 1:
-                            st.markdown('<div class="shigjete-nderrimi">', unsafe_allow_html=True)
-                            kol_sh_majtas, kol_foto, kol_sh_djathtas, kol_ballina = st.columns(
-                                [0.55, 5.2, 0.55, 1.05], gap="small"
+                        kol_foto, kol_ballina = st.columns([6.3, 1.05], gap="small")
+                        with kol_foto:
+                            etiketa_fleteje = (
+                                ""
+                                if st.session_state["hyrja_aktive"] is None
+                                else "FLETA 1 NGA 1"
                             )
-                            with kol_sh_majtas:
-                                st.button(
-                                    "←",
-                                    key="btn_fleta_para",
-                                    type="secondary",
-                                    use_container_width=True,
-                                    on_click=fleta_mbrapa,
-                                    args=(nr_fletesh,),
-                                )
-                            with kol_foto:
+                            if etiketa_fleteje:
                                 st.markdown(
-                                    f'<div class="treagues-fleteje">FLETA {idx_fletes + 1} NGA {nr_fletesh}</div>',
+                                    f'<div class="treagues-fleteje">{etiketa_fleteje}</div>',
                                     unsafe_allow_html=True,
                                 )
-                                shfaq_foto_me_klikim(fotot_aktive, idx_fletes, kyc_foto)
-                            with kol_sh_djathtas:
-                                st.button(
-                                    "→",
-                                    key="btn_fleta_pas",
-                                    type="secondary",
-                                    use_container_width=True,
-                                    on_click=fleta_para,
-                                    args=(nr_fletesh,),
-                                )
-                            with kol_ballina:
-                                st.markdown('<div class="tast-ballina-anes">', unsafe_allow_html=True)
-                                st.button(
-                                    "↑ Ballina",
-                                    key="btn_kthehu_ne_fillim",
-                                    type="secondary",
-                                    use_container_width=True,
-                                    on_click=kthehu_ne_fillim,
-                                )
-                                st.markdown("</div>", unsafe_allow_html=True)
+                            shfaq_foto_me_klikim(fotot_aktive, idx_fletes, kyc_foto)
+                        with kol_ballina:
+                            st.markdown('<div class="tast-ballina-anes">', unsafe_allow_html=True)
+                            st.button(
+                                "↑ Ballina",
+                                key="btn_kthehu_ne_fillim",
+                                type="secondary",
+                                use_container_width=True,
+                                on_click=kthehu_ne_fillim,
+                            )
                             st.markdown("</div>", unsafe_allow_html=True)
-                        else:
-                            kol_foto, kol_ballina = st.columns([6.3, 1.05], gap="small")
-                            with kol_foto:
-                                etiketa_fleteje = (
-                                    ""
-                                    if st.session_state["hyrja_aktive"] is None
-                                    else "FLETA 1 NGA 1"
-                                )
-                                if etiketa_fleteje:
-                                    st.markdown(
-                                        f'<div class="treagues-fleteje">{etiketa_fleteje}</div>',
-                                        unsafe_allow_html=True,
-                                    )
-                                shfaq_foto_me_klikim(fotot_aktive, idx_fletes, kyc_foto)
-                            with kol_ballina:
-                                st.markdown('<div class="tast-ballina-anes">', unsafe_allow_html=True)
-                                st.button(
-                                    "↑ Ballina",
-                                    key="btn_kthehu_ne_fillim",
-                                    type="secondary",
-                                    use_container_width=True,
-                                    on_click=kthehu_ne_fillim,
-                                )
-                                st.markdown("</div>", unsafe_allow_html=True)
 
+# Kopertina e mbrapme — vetëm pasi të kenë mbaruar të gjitha menutë (në pamjen e listës/leximit)
+if st.session_state["shfaq_listen"] or kerkimi_aktiv:
+    foto_mbrapme = (
+        gjej_foto_fillimi("kopertina_ne_fund.jpg")
+        or gjej_foto_fillimi("kopertina_ne_fund.jpeg")
+        or gjej_foto_fillimi("kopertina_ne_fund.png")
+        or gjej_foto_fillimi("kopertina_mbrapme.jpg")
+        or gjej_skedarin_real("faqet_fillimi/kopertina_ne_fund.jpg", indeksi_fotove)
+    )
+    if foto_mbrapme is not None:
+        try:
+            st.divider()
+            st.markdown(
+                '<div class="kopertina-mbrapme-bllok">'
+                '<div class="kopertina-mbrapme-titull">KOPERTINA E MBRAPME</div>'
+                f'<img src="{foto_ne_base64(foto_mbrapme)}" alt="KOPERTINA E MBRAPME" class="kopertina-mbrapme-img" />'
+                "</div>",
+                unsafe_allow_html=True,
+            )
+        except Exception:
+            pass
+
+# Footer me emrin tuaj — i dukshëm edhe në faqen e parë edhe në faqen e dytë
 st.markdown(
     '<div class="fundfaqe-autore">'
     "Punoi dhe realizoi web faqen: Inxh. e dipl. e elektron. Mirjeta (Biçaku) Oseku"
@@ -812,11 +853,13 @@ components.html(
           doc.querySelectorAll(sel).forEach(el => {
             el.style.display = 'none';
             el.style.visibility = 'hidden';
+            el.style.height = '0px';
           });
         });
-      } catch(e) {}
+      } catch (e) {}
     })();
     </script>
     """,
     height=0,
+    scrolling=False,
 )
